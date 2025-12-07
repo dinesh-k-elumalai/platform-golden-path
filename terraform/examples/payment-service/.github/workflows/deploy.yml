@@ -1,0 +1,28 @@
+name: Deploy Payment Service
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Environment to deploy to'
+        required: true
+        default: 'prod'
+        type: choice
+        options:
+          - dev
+          - staging
+          - prod
+
+jobs:
+  deploy:
+    uses: ./.github/workflows/golden-path-deploy.yml
+    with:
+      service_name: payment-service
+      environment: ${{ inputs.environment || 'prod' }}
+      runtime: nodejs
+      team: payments
+    secrets:
+      AWS_DEPLOYMENT_ROLE: ${{ secrets.AWS_DEPLOYMENT_ROLE }}
+      SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK }}
